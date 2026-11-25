@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../../lib/supabase';
 import { getSignedUrls } from '../../../lib/signedUrlCache';
+import { arePhotosExpired, PHOTO_DELETED_TEXT } from '../../../lib/photoRetention';
 
 const POSITIONS = ['საწყობი', 'მაცივარი', 'თარო'] as const;
 type Position = typeof POSITIONS[number];
@@ -282,7 +283,11 @@ export default function AdminVisitDetail() {
             ) : (
               <View style={styles.noPhoto}>
                 <Text style={styles.noPhotoText}>
-                  {photosLoadFailed ? 'ფოტო ვერ ჩაიტვირთა' : `ამ მაღაზიას არ აქვს ${pos}`}
+                  {photosLoadFailed
+                    ? 'ფოტო ვერ ჩაიტვირთა'
+                    : arePhotosExpired(visit.date)
+                      ? PHOTO_DELETED_TEXT
+                      : `ამ მაღაზიას არ აქვს ${pos}`}
                 </Text>
               </View>
             )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { arePhotosExpired, PHOTO_DELETED_TEXT } from '../lib/photoRetention';
 
 interface VisitData {
   date: string;
@@ -134,6 +135,10 @@ export default function VisitDetail() {
           </div>
         )}
       </div>
+
+      {photos.length === 0 && arePhotosExpired(visit.date) && (
+        <p className="text-sm text-gray-400">{PHOTO_DELETED_TEXT}</p>
+      )}
 
       {photos.length > 0 && (
         <div>
