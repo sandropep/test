@@ -11,6 +11,7 @@ import * as FileSystem from 'expo-file-system';
 import { decode } from 'base64-arraybuffer';
 import { supabase } from '../../../lib/supabase';
 import { getSignedUrls } from '../../../lib/signedUrlCache';
+import { arePhotosExpired, PHOTO_DELETED_TEXT } from '../../../lib/photoRetention';
 import { ShopSelector } from '../../../components/ShopSelector';
 import type { Shop } from '../../../components/ShopSelector';
 import { PhotoSourceModal } from '../../../components/PhotoSourceModal';
@@ -476,6 +477,9 @@ export default function VisitDetail() {
               <Text style={styles.positionLabel}>{pos}</Text>
               {!isNA && <Text style={styles.photoCount}>ფოტო {activeCount}/{MAX_PHOTOS}</Text>}
             </View>
+            {readOnly && !isNA && activeCount === 0 && arePhotosExpired(date) && (
+              <Text style={styles.photoCount}>{PHOTO_DELETED_TEXT}</Text>
+            )}
 
             {!readOnly && (
               <TouchableOpacity
