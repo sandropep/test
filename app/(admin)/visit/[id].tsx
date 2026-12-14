@@ -157,8 +157,11 @@ export default function AdminVisitDetail() {
   };
 
   const photoMap: Partial<Record<Position, string[]>> = {};
+  // Positions that have photo records whose image file is gone (deleted by the cleanup).
+  const fileMissing = new Set<Position>();
   photos.forEach(p => {
-    (photoMap[p.position] ??= []).push(p.signedUrl);
+    if (p.signedUrl) (photoMap[p.position] ??= []).push(p.signedUrl);
+    else fileMissing.add(p.position);
   });
   const statusColor = STATUS_COLORS[visit.status] ?? '#888';
 
@@ -285,7 +288,7 @@ export default function AdminVisitDetail() {
                 <Text style={styles.noPhotoText}>
                   {photosLoadFailed
                     ? 'ფოტო ვერ ჩაიტვირთა'
-                    : arePhotosExpired(visit.date)
+                    : fileMissing.has(pos) || arePhotosExpired(visit.date)
                       ? PHOTO_DELETED_TEXT
                       : `ამ მაღაზიას არ აქვს ${pos}`}
                 </Text>

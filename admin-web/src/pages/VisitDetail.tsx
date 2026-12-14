@@ -29,6 +29,7 @@ export default function VisitDetail() {
   const navigate = useNavigate();
   const [visit, setVisit] = useState<VisitData | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [missingPhotoCount, setMissingPhotoCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<string | null>(null);
 
@@ -55,11 +56,14 @@ export default function VisitDetail() {
             .createSignedUrls(photoRows.map(r => r.storage_path), 3600);
 
           const urlMap = Object.fromEntries((signedUrls ?? []).map(s => [s.path, s.signedUrl]));
-          setPhotos(photoRows.map(row => ({
+          const all = photoRows.map(row => ({
             position: row.position,
             storage_path: row.storage_path,
             signedUrl: urlMap[row.storage_path] ?? '',
-          })));
+          }));
+          // Records whose image file was deleted by the photo cleanup have no signed URL.
+          setPhotos(all.filter(p => p.signedUrl));
+          setMissingPhotoCount(all.filter(p => !p.signedUrl).length);
         }
 
         setLoading(false);
@@ -136,7 +140,7 @@ export default function VisitDetail() {
         )}
       </div>
 
-      {photos.length === 0 && arePhotosExpired(visit.date) && (
+      {photos.length === 0 && (missingPhotoCount > 0 || arePhotosExpired(visit.date)) && (
         <p className="text-sm text-gray-400">{PHOTO_DELETED_TEXT}</p>
       )}
 

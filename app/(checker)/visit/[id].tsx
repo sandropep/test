@@ -129,6 +129,8 @@ export default function VisitDetail() {
       const state: Partial<Record<Position, PhotoEntry[]>> = {};
       photoRows.forEach(row => {
         const pos = row.position as Position;
+        // Image file deleted by the photo cleanup: the record stays, but there is nothing to show.
+        if (!urlMap[row.storage_path]) return;
         if (!state[pos]) state[pos] = [];
         state[pos]!.push({
           id: row.id,
